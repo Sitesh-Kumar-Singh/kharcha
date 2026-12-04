@@ -1,6 +1,6 @@
 /* Offline support: cache the app shell, serve it when there's no network.
    Bump VERSION whenever you change any file so phones pick up the update. */
-const VERSION = 'kharcha-v1.0.0';
+const VERSION = 'kharcha-v1.0.1';
 const SHELL = ['./', './index.html', './css/app.css', './js/parser.js', './js/app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
