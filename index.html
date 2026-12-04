@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kharcha</title>
+<meta name="description" content="Say what you spent. A free, private, voice-first expense tracker.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kharcha">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="app">
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="top">
+      <h1 class="h1">Kharcha</h1>
+      <div class="month">
+        <button class="icon-btn" data-month="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <b class="month-label"></b>
+        <button class="icon-btn" data-month="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="lbl" id="h-lbl">Spent this month</div>
+      <div class="big num" id="h-total">₹0</div>
+      <div class="meter" id="h-meter"><i style="width:0"></i></div>
+      <div class="row"><span id="h-left"></span><span id="h-perday"></span></div>
+    </div>
+    <button class="say-btn" id="open-say">
+      <span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span><b>Tap and say it</b><span>“466 Uber via UPI, 320 Swiggy…”</span></span>
+    </button>
+    <div class="sec"><h2>Recent</h2><button class="link" data-go="entries">See all</button></div>
+    <div class="rows" id="h-recent"></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="view" id="v-insights" hidden>
+    <div class="top">
+      <h1 class="h1">Insights</h1>
+      <div class="month">
+        <button class="icon-btn" data-month="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <b class="month-label"></b>
+        <button class="icon-btn" data-month="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div id="i-body"></div>
+  </section>
+
+  <!-- ENTRIES -->
+  <section class="view" id="v-entries" hidden>
+    <div class="top">
+      <h1 class="h1">Entries</h1>
+      <div class="month">
+        <button class="icon-btn" data-month="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <b class="month-label"></b>
+        <button class="icon-btn" data-month="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="e-q" type="search" placeholder="Search Swiggy, #office, UPI…" aria-label="Search entries"></label>
+    <div class="chips" id="e-chips"></div>
+    <div id="e-list"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings" hidden>
+    <div class="top"><h1 class="h1">Settings</h1></div>
+    <div class="set-card">
+      <label class="set-row" style="border:0">
+        <span><b>Monthly budget</b><span>Resets on the 1st</span></span>
+        <span class="field budget-f">₹<input id="s-budget" inputmode="numeric" pattern="[0-9]*" aria-label="Monthly budget"></span>
+      </label>
+    </div>
+    <div class="set-card">
+      <h3>Categories <button class="link" id="s-add-cat">+ Add</button></h3>
+      <div class="chips wrap" id="s-cats"></div>
+      <div class="small mut">Tap a category to rename, recolour or remove it.</div>
+    </div>
+    <div class="set-card">
+      <h3>Paid with <button class="link" id="s-add-pay">+ Add</button></h3>
+      <div class="chips wrap" id="s-pays"></div>
+      <div class="small mut">Tap one to make it the default. Add your cards by name, e.g. “HDFC card”, then just say “paid by HDFC”.</div>
+    </div>
+    <div class="set-card" style="gap:0">
+      <button class="set-row" id="s-csv"><span><b>Export CSV</b><span>Open in Excel or Google Sheets</span></span>›</button>
+      <button class="set-row" id="s-backup"><span><b>Back up to a file</b><span id="s-last-backup">Last backup: never</span></span>›</button>
+      <label class="set-row" style="cursor:pointer"><span><b>Restore from backup</b><span>Pick a Kharcha .json backup</span></span>›<input type="file" id="s-restore" accept="application/json,.json" hidden></label>
+      <button class="set-row" id="s-learned"><span><b>Learned words</b><span id="s-learned-n">0 words remembered</span></span><span class="small mut">Reset</span></button>
+    </div>
+    <div class="tip" id="s-tip">Everything stays on this phone. Back up once a month so clearing Safari data doesn’t lose your entries.</div>
+    <div class="set-card" id="s-install">
+      <h3>Install on iPhone</h3>
+      <div class="small">Open this page in Safari → tap Share → <b>Add to Home Screen</b>. It then opens full-screen like an app and works offline.</div>
+    </div>
+    <button class="secondary danger" id="s-wipe">Delete all data</button>
+    <div class="small mut" style="text-align:center">Kharcha v1.0 · no account, no tracking</div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Insights</button>
+  <button data-go="entries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Entries</button>
+  <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+
+<!-- SAY IT -->
+<div class="overlay" id="say" hidden role="dialog" aria-label="Say what you spent">
+  <div class="in">
+    <div class="top">
+      <button class="icon-btn" id="say-close" aria-label="Close" style="background:#23272E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="status"><span class="dot"></span><span id="say-status">Ready</span></div>
+      <span style="width:44px"></span>
+    </div>
+    <textarea id="say-text" placeholder="Say or type: 466 Uber via UPI, 320 Swiggy dinner and 150 fruits in cash" aria-label="What you spent"></textarea>
+    <div class="pv" id="say-pv"></div>
+    <div class="wave" id="say-wave" aria-hidden="true"></div>
+    <div class="ctl">
+      <button class="txt" id="say-cancel">Cancel</button>
+      <button class="bigmic" id="say-mic" aria-label="Start or stop listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="txt go" id="say-done">Done</button>
+    </div>
+    <div class="hint" id="say-hint">Say several things at once — “yesterday” and “last Monday” work too</div>
+  </div>
+</div>
+
+<!-- REVIEW -->
+<div class="overlay" id="review" hidden role="dialog" aria-label="Check before saving">
+  <div class="in">
+    <div class="rv-head">
+      <button class="icon-btn" id="rv-back" aria-label="Back" style="background:var(--card)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2>Check before saving</h2>
+    </div>
+    <div class="quote" id="rv-quote"></div>
+    <div id="rv-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="dash" id="rv-add">+ Add another</button>
+    <div style="flex:1"></div>
+    <div class="small mut" style="text-align:center">Tap a chip to change category, payment or date</div>
+    <button class="primary" id="rv-save">Save</button>
+  </div>
+</div>
+
+<!-- SHEET (shared for pickers, edit form, confirms) -->
+<div class="sheet" id="sheet" hidden><div class="panel" id="sheet-panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden role="status"><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
+
+<script src="js/parser.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
