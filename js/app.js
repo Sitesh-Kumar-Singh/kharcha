@@ -300,6 +300,7 @@
     if (on) waveTimer = setInterval(() => { $('say-wave').querySelectorAll('i').forEach((i) => { i.style.height = (8 + Math.random() * 40) + 'px'; }); }, 140);
   }
   function startRec() {
+    clearTimeout(autoTimer);
     if (!SR || srBlocked) { $('say-text').focus(); return; }
     try {
       rec = new SR();
@@ -314,12 +315,13 @@
         $('say-text').value = (base + fin + interim).replace(/\s+/g, ' ').trimStart();
         usedVoice = true;
         preview();
+        armAuto();
       };
       rec.onerror = (ev) => {
         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { srBlocked = true; toast('Microphone not allowed — type or use the keyboard mic'); }
         setListening(false);
       };
-      rec.onend = () => { setListening(false); rec = null; };
+      rec.onend = () => { setListening(false); rec = null; armAuto(); };
       rec.start();
       setListening(true);
     } catch (e) { srBlocked = true; setListening(false); $('say-text').focus(); }
@@ -335,7 +337,7 @@
     if (SR && !srBlocked) startRec();
     else { setListening(false); $('say-text').focus(); }
   }
-  function closeSay() { stopRec(); $('say').hidden = true; document.body.style.overflow = ''; }
+  function closeSay() { clearTimeout(autoTimer); if (defHint !== null) $('say-hint').textContent = defHint; stopRec(); $('say').hidden = true; document.body.style.overflow = ''; }
 
   let pvTimer = null;
   function preview() {
@@ -348,7 +350,21 @@
   function parseText(t) {
     return P.parse(t, { cats: S().cats, pays: S().pays, defaultPay: S().defaultPay, learned: S().learned });
   }
+  // Auto-finish: once you pause, go straight to the review screen (no need to tap Done)
+  let autoTimer = null, defHint = null;
+  function armAuto() {
+    clearTimeout(autoTimer);
+    if ($('say').hidden) return;
+    if (defHint === null) defHint = $('say-hint').textContent;
+    const t = $('say-text').value.trim();
+    if (!t || !parseText(t).length) { $('say-hint').textContent = defHint; return; }
+    $('say-hint').textContent = 'Got it — opening review…';
+    autoTimer = setTimeout(() => { if (!$('say').hidden) sayDone(); }, usedVoice ? 1500 : 2500);
+  }
   function sayDone() {
+    clearTimeout(autoTimer);
+    if ($('say').hidden) return;
+    if (defHint !== null) $('say-hint').textContent = defHint;
     stopRec();
     const t = $('say-text').value.trim();
     if (!t) { closeSay(); return; }
@@ -633,7 +649,7 @@
   $('say-cancel').onclick = closeSay;
   $('say-done').onclick = sayDone;
   $('say-mic').onclick = () => { if (listening) stopRec(); else startRec(); };
-  $('say-text').addEventListener('input', preview);
+  $('say-text').addEventListener('input', () => { preview(); armAuto(); });
   $('say-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sayDone(); } });
   if (!SR) $('say-hint').textContent = 'Tip: tap the mic key on your iPhone keyboard and speak — Kharcha splits it into entries';
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', render);
